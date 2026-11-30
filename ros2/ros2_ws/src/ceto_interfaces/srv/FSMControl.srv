@@ -1,0 +1,5 @@
+string command
+string arg1
+---
+bool success
+string error_message

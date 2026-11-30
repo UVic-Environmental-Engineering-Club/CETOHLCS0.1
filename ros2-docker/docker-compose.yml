@@ -38,5 +38,7 @@ services:
       - ROS_LOCALHOST_ONLY=1
     command: >
           bash -c "source /opt/ros/humble/setup.bash &&
-          exec tail -f /dev/null"
+          source /ros2/ros2_ws/install/setup.bash &&
+          cd /ros2/ros2_ws &&
+          ros2 launch glider_bringup bringup_launch.py depth_sensor:=true flight_controller_sensors:=true"
     restart: unless-stopped
