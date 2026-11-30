@@ -19,6 +19,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/ControlSetpoints.msg"
   "msg/GliderWaypoint.msg"
   "msg/ActuatorSetpoints.msg"
+  "msg/FSMState.msg"
   "srv/LoadMission.srv"
   "srv/FSMControl.srv"
 )

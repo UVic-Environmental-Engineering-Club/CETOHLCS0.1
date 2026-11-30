@@ -11,6 +11,7 @@
 #include "ceto_fsm/states/state_surface.hpp"
 
 #include "ceto_interfaces/msg/llcs_heartbeat.hpp"
+#include "ceto_interfaces/msg/fsm_state.hpp"
 
 
 #define TICK_INTERVAL_MS 100 // 10 Hz
@@ -50,6 +51,11 @@ class CETOFSM : public rclcpp::Node
                 10
             );
 
+            _publisherFSMState = this->create_publisher<ceto_interfaces::msg::FSMState>(
+                "/fsm/state",
+                10
+            );
+
             _tick_timer = this->create_wall_timer(
                 std::chrono::milliseconds(TICK_INTERVAL_MS), // 10 Hz
                 std::bind(&CETOFSM::tick, this));
@@ -68,6 +74,8 @@ class CETOFSM : public rclcpp::Node
         rclcpp::Subscription<ceto_interfaces::msg::LLCSHeartbeat>::SharedPtr _subscriptionLLCSHeartbeat;
 
         rclcpp::Publisher<ceto_interfaces::msg::ControlSetpoints>::SharedPtr _publisherControlSetpoints;
+
+        rclcpp::Publisher<ceto_interfaces::msg::FSMState>::SharedPtr _publisherFSMState;
 
         void tick()
         {
@@ -103,6 +111,10 @@ class CETOFSM : public rclcpp::Node
         {
             
             RCLCPP_INFO(this->get_logger(), "Transitioning to State: %d", static_cast<int>(state));
+
+            ceto_interfaces::msg::FSMState fsm_state;
+            fsm_state.current_state = static_cast<uint8_t>(state);
+            _publisherFSMState->publish(fsm_state);
 
             switch (state) {
                 case StateEnum::ON:
