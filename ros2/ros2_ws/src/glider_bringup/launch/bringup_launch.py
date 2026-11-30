@@ -22,10 +22,6 @@ def generate_launch_description():
     timestamp = datetime.now().strftime('%Y_%m_%d-%H_%M_%S')
     bag_output_path = f"/ros2/ros2_ws/recordings/CETOHLCS_rosbag_{timestamp}"
 
-    # Get the path to the imu_filter_madgwick package
-    imu_filter_dir = get_package_share_directory('imu_filter_madgwick')
-    imu_filter_launch_path = os.path.join(imu_filter_dir, 'launch', 'imu_filter.launch.py')
-
     foxglove_bridge_dir = get_package_share_directory('foxglove_bridge')
     foxglove_launch_path = os.path.join(foxglove_bridge_dir, 'launch', 'foxglove_bridge_launch.xml')
 
@@ -69,6 +65,15 @@ def generate_launch_description():
         ),
 
         # ---------------------------------------------------------------------
+        # Foxglove Bridge
+        # ---------------------------------------------------------------------
+
+        # Include the Foxglove Bridge XML launch file
+        IncludeLaunchDescription(
+            AnyLaunchDescriptionSource(foxglove_launch_path)
+        ),
+
+        # ---------------------------------------------------------------------
         # Depth sensor
         # ---------------------------------------------------------------------
 
@@ -91,8 +96,7 @@ def generate_launch_description():
             executable='control_node',
             name='ceto_control',
             output='screen',
-            emulate_tty=True,
-            condition=IfCondition(ceto_control)
+            emulate_tty=True
         ),
 
         # ---------------------------------------------------------------------
@@ -108,19 +112,6 @@ def generate_launch_description():
             emulate_tty=True,
             condition=IfCondition(flight_controller_sensors)
         ),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(imu_filter_launch_path),
-            condition=IfCondition(flight_controller_sensors)
-        ),
-
-        # ---------------------------------------------------------------------
-        # Foxglove Bridge
-        # ---------------------------------------------------------------------
-
-        # Include the Foxglove Bridge XML launch file
-        IncludeLaunchDescription(
-            AnyLaunchDescriptionSource(foxglove_launch_path)
-        ),
 
         # ---------------------------------------------------------------------
         # Mission Parser
@@ -130,6 +121,17 @@ def generate_launch_description():
             package='mission_plan_parser',
             executable='mission_plan_parser',
             name='mission_parser',
+            output='screen'
+        ),
+
+        # ---------------------------------------------------------------------
+        # CETO FSM
+        # ---------------------------------------------------------------------
+
+        Node(
+            package='ceto_fsm',
+            executable='ceto_fsm',
+            name='ceto_fsm',
             output='screen'
         ),
 
