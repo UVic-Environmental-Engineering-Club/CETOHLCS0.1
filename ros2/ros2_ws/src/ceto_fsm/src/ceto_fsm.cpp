@@ -92,8 +92,6 @@ class CETOFSM : public rclcpp::Node
                 }
             }
 
-            RCLCPP_INFO(this->get_logger(), "Current State: %d", static_cast<int>(_current_state->get_state_id()));
-
         }
 
         void handle_llcs_heartbeat(const ceto_interfaces::msg::LLCSHeartbeat::SharedPtr msg)

@@ -45,6 +45,7 @@ void StateStandby::responseCallback(LoadMissionClient::SharedFuture future, CETO
     } else {
         RCLCPP_ERROR(rclcpp::get_logger("StateStandby"), "Failed to load mission: %s", response->error_message.c_str());
         _mission_loaded = false;
+        _mission_requested = false;
     }
 }
 
@@ -62,7 +63,7 @@ void StateStandby::on_control_command(
 
         RCLCPP_ERROR(rclcpp::get_logger("StateStandby"), "Requesting mission load from service...");
 
-        mission_plan_request->mission_file_name = "test1.yaml";
+        mission_plan_request->mission_file_name = request.arg1;
 
         context.clientLoadMission->async_send_request(
             mission_plan_request,

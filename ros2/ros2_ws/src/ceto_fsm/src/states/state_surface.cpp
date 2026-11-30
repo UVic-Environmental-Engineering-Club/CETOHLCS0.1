@@ -29,6 +29,7 @@ StateEnum StateSurface::check_transitions(CETOContext& context) {
     // Return the next state based on conditions
 
     if (context.current_waypoint_index >= context.waypoints.size()) {
+        context.current_waypoint_index = 0; // Reset index for next mission
         return StateEnum::STANDBY; // No more waypoints, transition to STANDBY
     }
 
