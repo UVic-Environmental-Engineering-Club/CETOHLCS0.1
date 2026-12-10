@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y \
     python3-smbus2 \
     python3-matplotlib \
     ros-humble-rmw-cyclonedds-cpp \
+    ros-$ROS_DISTRO-foxglove-bridge \
     libyaml-cpp-dev \
     ros-humble-rviz-common \
     ros-humble-rviz-rendering \

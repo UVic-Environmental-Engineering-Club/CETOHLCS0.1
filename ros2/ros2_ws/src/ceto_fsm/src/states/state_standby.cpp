@@ -1,13 +1,10 @@
 #include "ceto_fsm/states/state_standby.hpp"
 
-#include <chrono>
-
 #define STANDBY_PITCH_SETTING 0.0
 #define STANDBY_ROLL_SETTING 0.0
 #define STANDBY_BALLAST_SETTING 10.0
 
 ceto_interfaces::msg::ControlSetpoints StateStandby::on_enter(CETOContext& context) {
-    this->_start_time = std::chrono::system_clock::now();
 
     ceto_interfaces::msg::ControlSetpoints setpoints;
 
@@ -28,22 +25,54 @@ StateEnum StateStandby::check_transitions(CETOContext& context) {
     // Implementation for checking transitions from the STANDBY state
     // Return the next state based on conditions
 
-    if (context.current_waypoint_index >= context.waypoints.size()) {
-        return StateEnum::STANDBY; // No more waypoints, stay in STANDBY
-    }
+    //Check for start mission command
 
-    auto elapsed_time = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::system_clock::now() - _start_time).count();
-    
-    if (elapsed_time >= context.waypoints[context.current_waypoint_index].standby_time) {
-        return StateEnum::DIVE_DECENT; // Transition to DIVE_DECENT after standby time
+    if(_mission_loaded) {
+        return StateEnum::SURFACE;
     }
-
     return StateEnum::STANDBY;
+
+}
+
+void StateStandby::responseCallback(LoadMissionClient::SharedFuture future, CETOContext& context) {
+    auto response = future.get();
+    if (response->success) {
+        RCLCPP_INFO(rclcpp::get_logger("StateStandby"), "Mission loaded successfully.");
+        _mission_loaded = true;
+        context.waypoints = response->waypoints;
+        RCLCPP_INFO(rclcpp::get_logger("StateStandby"), "Loaded %zu waypoints.", context.waypoints.size());
+
+    } else {
+        RCLCPP_ERROR(rclcpp::get_logger("StateStandby"), "Failed to load mission: %s", response->error_message.c_str());
+        _mission_loaded = false;
+        _mission_requested = false;
+    }
 }
 
 void StateStandby::on_exit(CETOContext& context) {
-    // Implementation for exiting the STANDBY state
+    // Request mission plan
+}
+
+void StateStandby::on_control_command(
+    CETOContext& context,
+    const ceto_interfaces::srv::FSMControl::Request& request,
+    ceto_interfaces::srv::FSMControl::Response& response) {
+
+    if(!_mission_requested && request.command == "start") {
+        auto mission_plan_request = std::make_shared<ceto_interfaces::srv::LoadMission::Request>();
+
+        RCLCPP_ERROR(rclcpp::get_logger("StateStandby"), "Requesting mission load from service...");
+
+        mission_plan_request->mission_file_name = request.arg1;
+
+        context.clientLoadMission->async_send_request(
+            mission_plan_request,
+            [this, &context](LoadMissionClient::SharedFuture future) {
+                responseCallback(future, context);
+            });
+        _mission_requested = true;
+    }
+    response.success = true;
 }
 
 StateEnum StateStandby::get_state_id() const {
