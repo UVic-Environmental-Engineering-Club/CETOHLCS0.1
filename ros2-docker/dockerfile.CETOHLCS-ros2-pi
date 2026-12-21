@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y \
     python3-matplotlib \
     ros-humble-rmw-cyclonedds-cpp \
     ros-$ROS_DISTRO-foxglove-bridge \
+    ros-$ROS_DISTRO-rosbag2-storage-mcap \
     libyaml-cpp-dev \
     ros-humble-rviz-common \
     ros-humble-rviz-rendering \
@@ -29,6 +30,8 @@ RUN apt-get update && apt-get install -y \
 # Set up rosdep
 RUN rosdep init || true
 RUN rosdep update
+
+RUN colcon build
 
 # Source ROS 2 in bashrc
 RUN echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc

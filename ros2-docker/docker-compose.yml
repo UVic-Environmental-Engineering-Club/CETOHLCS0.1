@@ -40,5 +40,5 @@ services:
           bash -c "source /opt/ros/humble/setup.bash &&
           source /ros2/ros2_ws/install/setup.bash &&
           cd /ros2/ros2_ws &&
-          ros2 launch glider_bringup bringup_launch.py depth_sensor:=true flight_controller_sensors:=true"
+          exec tail -f /dev/null"
     restart: unless-stopped

@@ -15,6 +15,7 @@ def generate_launch_description():
     # Launch flags
     depth_sensor = LaunchConfiguration('depth_sensor')
     flight_controller_sensors = LaunchConfiguration('flight_controller_sensors')
+    external_imu = LaunchConfiguration('external_imu')
     experimental = LaunchConfiguration('experimental')
     control_system = LaunchConfiguration('control_system')
 
@@ -24,6 +25,14 @@ def generate_launch_description():
 
     foxglove_bridge_dir = get_package_share_directory('foxglove_bridge')
     foxglove_launch_path = os.path.join(foxglove_bridge_dir, 'launch', 'foxglove_bridge_launch.xml')
+
+    bno085_launch_path = os.path.join(
+        get_package_share_directory('bno08x_driver'),
+        'launch',
+        'bno085_i2c.launch.py'
+    )
+
+
 
     return LaunchDescription([
 
@@ -49,6 +58,11 @@ def generate_launch_description():
             description='Launch experimental nodes'
         ),
 
+        DeclareLaunchArgument(
+            'external_imu',
+            default_value='true',
+            description='Launch external IMU node'
+        ),
         # ---------------------------------------------------------------------
         # Recording
         # ---------------------------------------------------------------------
@@ -111,6 +125,15 @@ def generate_launch_description():
             output='screen',
             emulate_tty=True,
             condition=IfCondition(flight_controller_sensors)
+        ),
+
+        # ---------------------------------------------------------------------
+        # External IMU
+        # ---------------------------------------------------------------------
+
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(bno085_launch_path),
+            condition=IfCondition(external_imu)
         ),
 
         # ---------------------------------------------------------------------
